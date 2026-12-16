@@ -5,18 +5,23 @@
 
 typedef unsigned int uint;
 
-void swap(uint& a, uint& b) {
-    uint t = a;
+void swap(double& a, double& b) {
+    double t = a;
     a = b;
     b = t;
 }
 
-void fill_arr(uint* a, int n) {
+void fill_arr(double* a, int n) {
+    for (int i = 0; i < n; i++)
+        a[i] = (double)(rand() % 1000) / 10.0;
+}
+
+void fill_arr_uint(uint* a, int n) {
     for (int i = 0; i < n; i++)
         a[i] = rand() % 1000;
 }
 
-void bubble_sort(uint* a, int n) {
+void bubble_sort(double* a, int n) {
     for (int i = 0; i < n; i++) {
         int f = 0;
         for (int j = 0; j < n - i - 1; j++) {
@@ -29,7 +34,7 @@ void bubble_sort(uint* a, int n) {
     }
 }
 
-void merge(uint* a, uint* b, int n, int m, uint* c) {
+void merge(double* a, double* b, int n, int m, double* c) {
     int j = 0, k = 0;
     for (int i = 0; i < n + m; i++) {
         if (j == n) { c[i] = b[k++]; }
@@ -42,7 +47,7 @@ void merge(uint* a, uint* b, int n, int m, uint* c) {
         }
     }
 }
-void mergeSort(uint* a, int n, uint* b) {
+void mergeSort(double* a, int n, double* b) {
     if (n <= 1) return;
     mergeSort(&a[0], n / 2, &b[0]);
     mergeSort(&a[n / 2], n - n / 2, &b[n / 2]);
@@ -82,7 +87,14 @@ void counting_sort(uint* a, int n) {
     free(output);
 }
 
-int is_sorted(uint* a, int n) {
+int is_sorted(double* a, int n) {
+    for (int i = 0; i < n - 1; i++) {
+        if (a[i] > a[i + 1]) return 0;
+    }
+    return 1;
+}
+
+int is_sorted_uint(uint* a, int n) {
     for (int i = 0; i < n - 1; i++) {
         if (a[i] > a[i + 1]) return 0;
     }
@@ -94,33 +106,46 @@ void run_test(int n, int m) {
     printf("--------------------------------\n");
     int k = n;
     for (int i = 0; i < 5; i++) {
-        uint* a = (uint*)malloc(sizeof(uint) * k);
-        fill_arr(a, k);
+        double resTime = 0.0;
+        if (m == 3) {
+            uint* a = (uint*)malloc(sizeof(uint) * k);
+            fill_arr_uint(a, k);
 
-        clock_t start = clock();
-        if (m == 1) {
-            bubble_sort(a, k);
-        }
-        else if (m == 2) {
-            uint* b = (uint*)malloc(sizeof(uint) * k);
-            mergeSort(a, k, b);
-            free(b);
-        }
-        else if (m == 3) {
+            clock_t start = clock();
             counting_sort(a, k);
+            clock_t end = clock();
+
+            if (is_sorted_uint(a, k) == 0) {
+                printf("Ошибка сортировки.\n");
+            }
+            resTime = (double)(end - start) / CLOCKS_PER_SEC;
+            free(a);
         }
-        clock_t end = clock();
+        else {
+            double* a = (double*)malloc(sizeof(double) * k);
+            fill_arr(a, k);
 
-        if (is_sorted(a, k) == 0) {
-            printf("Ошибка сортировки.\n");
+            clock_t start = clock();
+            if (m == 1) {
+                bubble_sort(a, k);
+            }
+            else if (m == 2) {
+                double* b = (double*)malloc(sizeof(double) * k);
+                mergeSort(a, k, b);
+                free(b);
+            }
+            clock_t end = clock();
+
+            if (is_sorted(a, k) == 0) {
+                printf("Ошибка сортировки.\n");
+            }
+            resTime = (double)(end - start) / CLOCKS_PER_SEC;
+            free(a);
         }
-
-        double resTime = (double)(end - start) / CLOCKS_PER_SEC;
-
         printf("%-16d | %lf\n", k, resTime);
         k *= 5;
-        free(a);
     }
+
 }
 
 int main() {
